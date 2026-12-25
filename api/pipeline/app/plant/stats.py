@@ -198,10 +198,6 @@ def analyze_plant_mask(
 
         labeled_mask = np.where(mask_binary > 0, 1, 0).astype(np.uint8)
         n_pixels = np.sum(labeled_mask)
-        print(
-            f"DEBUG: Analyze plant mask: scale={scale:.4f}, plant_pixels={n_pixels}",
-            flush=True,
-        )
         logger.debug(f"Analyze plant mask: scale={scale:.4f}, plant_pixels={n_pixels}")
 
         # Set PlantCV parameters

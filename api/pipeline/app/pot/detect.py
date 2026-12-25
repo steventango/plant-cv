@@ -82,13 +82,6 @@ def filter_by_areas(
     return inlier_mask
 
 
-def order_boxes(boxes):
-    xs = (boxes[:, 0] + boxes[:, 2]) / 2
-    ys = (boxes[:, 1] + boxes[:, 3]) / 2
-    order = np.lexsort((xs, ys))
-    return order
-
-
 def filter_clipped_pots(boxes, areas, image_shape, margin=1, area_threshold=0.725):
     """
     Remove boxes that are touching the edge AND have an area significantly smaller than the median.

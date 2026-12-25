@@ -2,7 +2,6 @@
 
 import cv2
 import numpy as np
-from PIL import Image
 
 
 def warp_quad_to_square(
@@ -75,34 +74,3 @@ def warp_quad_to_square(
         warped = cv2.resize(warped, (output_size, output_size))
 
     return warped, H
-
-
-def warp_pots(image: Image.Image, quads: np.ndarray, margin=0.25, output_size=256):
-    """
-    Warp multiple pot regions to square images.
-
-    Args:
-        image: PIL Image
-        quads: Numpy array of quadrilaterals (N, 4, 2) float32
-        margin: Padding margin within the output square
-        output_size: Optional fixed output size
-
-    Returns:
-        List of (warped_image, homography) tuples
-    """
-    if isinstance(image, Image.Image):
-        image_np = np.array(image)
-    else:
-        image_np = image
-
-    results = []
-    for quad in quads:
-        try:
-            warped, H = warp_quad_to_square(
-                image_np, quad, margin=margin, output_size=output_size
-            )
-            results.append((warped, H))
-        except Exception as e:
-            print(f"Failed to warp quadrilateral: {e}")
-            results.append((None, None))
-    return results

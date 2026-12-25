@@ -2,19 +2,7 @@
 
 A LitServe-based API for extracting image embeddings using Meta's DINOv3 models.
 
-## Features
-
-- Fast batch processing with GPU acceleration
-- Support for DINOv3 pretrained models
-- Flexible embedding extraction: CLS token, patch features, or both
-- Base64 image input/output
-- Automatic image resizing to multiples of 16 for ViT
-
-## Models
-
-Default model: `facebook/dinov3-vitb16-pretrain-lvd1689m`
-
-This model produces 768-dimensional embeddings and is pretrained on the LVD-142M dataset.
+Default model: `facebook/dinov3-vitb16-pretrain-lvd1689m` (768-dimensional embeddings).
 
 ## API Usage
 
@@ -28,7 +16,7 @@ This model produces 768-dimensional embeddings and is pretrained on the LVD-142M
 ```
 
 **Parameters:**
-- `image_data` (required): Base64-encoded image (JPEG, PNG, etc.)
+- `image_data` (required): Base64-encoded image (JPEG, PNG, etc.), or a list of them for a batch. A list returns a list of results in the same order.
 - `embedding_types` (optional, default: `["cls_token"]`): Array of embedding types to extract
   - `"cls_token"`: Returns the CLS token embedding (768-dim vector)
   - `"patch_features"`: Returns all patch feature embeddings (N×768 matrix, where N = number of image patches)
@@ -36,21 +24,8 @@ This model produces 768-dimensional embeddings and is pretrained on the LVD-142M
 
 ### Response Format
 
-**For CLS token only:**
-```json
-{
-  "cls_token": [0.123, -0.456, ...]
-}
-```
+The response contains one key per requested embedding type:
 
-**For patch features only:**
-```json
-{
-  "patch_features": [[0.123, -0.456, ...], [0.789, 0.012, ...]]
-}
-```
-
-**For both:**
 ```json
 {
   "cls_token": [0.123, -0.456, ...],
@@ -58,10 +33,7 @@ This model produces 768-dimensional embeddings and is pretrained on the LVD-142M
 }
 ```
 
-**Notes:**
-- CLS token is a 768-dimensional vector
-- Patch features is a 2D array with shape `[num_patches, 768]`
-- The number of patches depends on the image size. For a 16×16 patch size, an image resized to 256×256 will have 256 patches (16×16)
+Patch features have shape `[num_patches, 768]`.
 
 ### Example Usage
 
@@ -126,27 +98,3 @@ docker compose up --build
 ```
 
 The API will be available at `http://localhost:8803`.
-
-## Configuration
-
-Edit `app/main.py` to configure:
-- `max_batch_size`: Maximum number of images per batch (default: 16)
-- `batch_timeout`: Time to wait for batch completion in seconds (default: 0.01)
-- `num_api_servers`: Number of parallel API server instances (default: 4)
-- `pretrained_model_name_or_path`: HuggingFace model identifier
-
-## Performance
-
-The API uses:
-- BFloat16 precision on compatible GPUs
-- TF32 on Ampere+ GPUs
-- Parallel image preprocessing with ThreadPoolExecutor
-- Batch inference for improved throughput
-
-## Use Cases
-
-- Image similarity search
-- Visual clustering
-- Transfer learning features
-- Image retrieval systems
-- Visual recommendation engines
