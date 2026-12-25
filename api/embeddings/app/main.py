@@ -32,7 +32,9 @@ class EmbeddingsAPI(ls.LitAPI):
             torch.backends.cuda.matmul.allow_tf32 = True
             torch.backends.cudnn.allow_tf32 = True
 
-        self.processor = AutoImageProcessor.from_pretrained(pretrained_model_name_or_path)
+        self.processor = AutoImageProcessor.from_pretrained(
+            pretrained_model_name_or_path
+        )
         self.model = (
             AutoModel.from_pretrained(pretrained_model_name_or_path).to(device).eval()
         )
@@ -42,9 +44,17 @@ class EmbeddingsAPI(ls.LitAPI):
         embedding_types = request.get("embedding_types", ["cls_token"])
         if isinstance(image_data, list):
             images = [_decode_and_resize(d) for d in image_data]
-            return {"images": images, "embedding_types": embedding_types, "is_batch": True}
+            return {
+                "images": images,
+                "embedding_types": embedding_types,
+                "is_batch": True,
+            }
         image = _decode_and_resize(image_data)
-        return {"images": [image], "embedding_types": embedding_types, "is_batch": False}
+        return {
+            "images": [image],
+            "embedding_types": embedding_types,
+            "is_batch": False,
+        }
 
     def predict(self, inputs):
         images = inputs["images"]
@@ -91,7 +101,5 @@ class EmbeddingsAPI(ls.LitAPI):
 
 if __name__ == "__main__":
     api = EmbeddingsAPI()
-    server = ls.LitServer(
-        api, accelerator="gpu", devices=1, timeout=False
-    )
+    server = ls.LitServer(api, accelerator="gpu", devices=1, timeout=False)
     server.run(port=8803, generate_client_file=False)

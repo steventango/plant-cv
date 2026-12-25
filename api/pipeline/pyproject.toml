@@ -16,7 +16,6 @@ dependencies = [
     "scikit-image>=0.22.0",
     "supervision>=0.26.1",
     "tqdm>=4.66.0",
-    "moviepy>=1.0.0",
     "pytest>=8.0.0",
     "httpx>=0.27.0",
 ]
